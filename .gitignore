@@ -1,0 +1,5 @@
+*.csv
+roundtrip-*-state.json
+roundtrip-*-display.png
+.DS_Store
+Thumbs.db

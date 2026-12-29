@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Tune a simulated silicon nitride microcomb. Explore a split-step Lugiato–Lefever solver, soliton states and detuning scans in your browser.">
+  <meta name="theme-color" content="#393a39">
+  <title>Roundtrip — Kerr microcomb analyzer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='6' fill='%23202527'/%3E%3Cpath stroke='%23ffa642' stroke-width='3' d='M5 31V21m6 10V16m6 15V7m6 24V7m6 24V16m6 15V21'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="panel.css">
+  <script defer src="solver.js"></script>
+  <script defer src="session.js"></script>
+  <script defer src="display.js"></script>
+  <script defer src="panel.js"></script>
+</head>
+<body>
+<main class="cabinet">
+  <header>
+    <div class="identity">
+      <h1>
+        <svg viewBox="0 0 175 39" role="img" aria-label="Roundtrip">
+          <g transform="translate(7 1) skewX(-10)" stroke="currentColor" stroke-width="5.6" fill="none">
+            <path d="M3 28V17Q3 9 14 10"/>
+            <circle cx="25" cy="19" r="8.2"/>
+            <path d="M40 10V20a7.3 7.3 0 0 0 14.6 0V10 M62 28V17a7.3 7.3 0 0 1 14.6 0V28"/>
+            <circle cx="91.8" cy="19" r="8.2"/><path d="M100 0V19 M108 4V20Q108 28 118 27 M107 12H118 M124 28V17Q124 9 135 10 M141 10V28 M141 1V6"/>
+            <circle cx="157.8" cy="19" r="8.2"/><path d="M149.6 19V37"/>
+          </g>
+        </svg>
+      </h1>
+      <div class="model"><span data-zh="氮化硅微梳模拟器">Si₃N₄ microcomb simulator</span><small>100 GHz FSR</small></div>
+    </div>
+    <nav>
+      <button id="guide" data-zh="操作指南">Guide</button>
+      <button id="export">
+        <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M2 10v4h12v-4" stroke="currentColor" fill="none" stroke-width="1.55"/></svg>
+        <span data-zh="导出">Export</span>
+      </button>
+      <a href="https://github.com/luyan3/roundtrip-lle/">GitHub</a>
+      <button id="language" aria-label="Switch language / 切换语言">中文</button>
+    </nav>
+  </header>
+  <div class="console">
+    <section class="bezel" aria-labelledby="spectrum-title">
+      <div class="glass">
+        <div class="scope-menu">
+          <h2 id="spectrum-title" data-zh="腔内频谱">Intracavity spectrum</h2>
+          <output id="cursor-readout"></output>
+          <select id="span" aria-label="Frequency span / 频率范围">
+            <option value="20">±2 THz</option>
+            <option value="50" selected>±5 THz</option>
+            <option value="100">±10 THz</option>
+          </select>
+        </div>
+        <canvas id="scope" tabindex="0" aria-label="Spectrum, waterfall, intracavity pulse and mean power. Use the left and right keys to inspect a comb line."></canvas>
+        <div id="warning" hidden role="alert"></div>
+      </div>
+    </section>
+
+    <aside aria-label="Cavity settings / 腔参数">
+      <div id="controls"></div>
+      <form id="sweep">
+        <div class="sweep-title">
+          <h2 data-zh="扫描失谐量">Detuning sweep</h2>
+          <output id="sweep-state"></output>
+        </div>
+        <div class="range">
+          <label><span data-zh="终点 α">Target α</span>
+            <input id="target" type="number" min="-2" max="6" value="5.5" step="0.01" required>
+          </label>
+          <label><span data-zh="时长 Δτ">Time Δτ</span>
+            <select id="duration"><option>4</option><option>8</option><option selected>16</option><option>32</option><option>64</option></select>
+          </label>
+          <button type="submit" class="metal-key" id="sweep-action" data-zh="扫描">Sweep</button>
+        </div>
+        <progress id="progress" max="1" value="0" aria-label="Sweep progress / 扫描进度"></progress>
+      </form>
+    </aside>
+
+    <div class="preset-keys" role="group" aria-label="Preset experiments / 预设实验">
+      <button data-preset="irregular"><span data-zh="不规则梳">Irregular</span></button>
+      <button data-preset="rolls"><span data-zh="图灵条纹">Turing rolls</span></button>
+      <button data-preset="breather"><span data-zh="呼吸孤子">Breather</span></button>
+      <button data-preset="single"><span data-zh="单孤子">Single pulse</span></button>
+      <button data-preset="pair"><span data-zh="双孤子">Pulse pair</span></button>
+      <button data-preset="cw"><span data-zh="连续波">CW</span></button>
+    </div>
+    <div class="transport" role="group" aria-label="Playback / 播放">
+      <button id="restart" class="metal-key">
+        <svg viewBox="0 0 20 16"><path d="M3 2v12M16 2 6 8l10 6z" stroke="currentColor" stroke-width="2" fill="currentColor"/></svg>
+        <span data-zh="从头算">Restart</span>
+      </button>
+      <button id="step" class="metal-key">
+        <svg viewBox="0 0 20 16"><path d="M16 2v12M4 2l9 6-9 6z" stroke="currentColor" stroke-width="2" fill="currentColor"/></svg>
+        <span data-zh="单步">Step</span>
+      </button>
+      <button id="play" class="metal-key">
+        <svg viewBox="0 0 20 16"><path id="play-symbol" fill="currentColor" d="M4 2h4v12H4zm8 0h4v12h-4z"/></svg>
+        <span id="play-label" data-zh="暂停">Pause</span>
+      </button>
+    </div>
+  </div>
+</main>
+<noscript>This instrument needs JavaScript. The source and numerical checks are available on GitHub.</noscript>
+
+<dialog id="help" aria-labelledby="help-title">
+  <form method="dialog"><button class="close" aria-label="Close / 关闭">×</button></form>
+  <h2 id="help-title" data-zh="操作指南">Operating guide</h2>
+  <div data-lang="en">
+    <h3>Start with three buttons</h3>
+    <p>Try <b>CW</b>, <b>Single pulse</b> and <b>Pulse pair</b>. Each starts with the same pump, detuning and dispersion. Only the seed changes. Two equal pulses half a turn apart suppress the odd comb lines.</p>
+    <p>Presets open after a short numerical warm-up. <b>Restart</b> restores the selected preset at τ = 0. <b>Step</b> pauses and advances by 0.05 τ. Press Space outside a control to pause or resume.</p>
+    <h3>Tune while watching the trace</h3>
+    <p>Drag a knob vertically, use its arrow keys, or edit the number. Changes take effect on the next step without resetting the field. For a pulse that expands and contracts, choose <b>Breather</b>. Try sweeping its detuning to 5.50 over 16 τ. A sweep starts at the current α and pauses at the endpoint. Adjusting α by hand cancels the sweep.</p>
+    <p>Move across the spectrum or focus it and use ← and → to inspect one mode. Each waterfall row shows intracavity power in dB relative to one normalized power unit. New rows enter at the top. Pause and move over an older row to inspect its spectrum and pulse.</p>
+    <p>The lower traces show one round trip and the recent history of its average power. During a sweep the right trace shows mean power against α. Resume to return to the time axis. Exports use the latest field.</p>
+    <h3>What the scale means</h3>
+    <p>These are simulations of a high-finesse ring. The illustrative Si₃N₄ scale uses 100 GHz mode spacing and a loaded linewidth of 100 MHz. One round trip spans 10 ps. One unit of slow time τ is about 3.18 ns. Positive detuning means the pump is red of the cold resonance. The input F is a normalized field amplitude.</p>
+  </div>
+  <div data-lang="zh">
+    <h3>先试连续波、单孤子和双孤子</h3>
+    <p>这三组实验的泵浦、失谐和色散完全相同，只改了初始光场。切到双孤子，两个等强脉冲沿环相隔半圈，频谱里奇数阶的梳齿就消失了。</p>
+    <p>点预设键会先算一段，再显示结果。点「从头算」可恢复当前预设，从 τ = 0 开始观察。点「单步」会暂停并前进 0.05 τ。焦点在控件外时可按空格暂停或继续。</p>
+    <h3>一边调，一边看</h3>
+    <p>上下拖动旋钮，或用方向键和输入框改参数。新数值从下一步起生效，保留当前光场。选「呼吸孤子」，观察脉冲峰值的周期起伏。再用 16 τ 把失谐量 α 扫到 5.50，看振幅怎么变。扫描从当前 α 开始，到终点自动暂停。手动调 α 会中止扫描。</p>
+    <p>在频谱上移动指针可读出单根梳齿的功率，也可选中屏幕后按左右方向键。瀑布图从上往下刷新，颜色表示腔内各模式的功率，以单位归一化功率为 0 dB。暂停后把指针移到之前的某一行，就能查看那一刻的频谱和脉冲。</p>
+    <p>下方两条曲线分别显示一个往返周期内的功率和近期平均功率的变化。扫描时，右图会改为显示平均功率随失谐量 α 的变化。扫完后点「继续」可恢复时间轴。导出数据取自最新光场。</p>
+    <h3>怎么看单位</h3>
+    <p>这里模拟高精细度氮化硅微环。示例取自由光谱范围 100 GHz、加载线宽 100 MHz。光沿环走一圈用 10 ps。慢时间 τ 的一个单位约为 3.18 ns。正失谐表示泵浦频率低于冷腔谐振频率。F 为归一化泵浦场振幅。</p>
+  </div>
+  <div class="equation">∂ψ/∂τ = −(1 + iα)ψ + i|ψ|²ψ − i(β/2)∂²ψ/∂θ² + F</div>
+  <p data-zh="模型采用 256 个角向采样点，分步傅里叶法的时间步长为 0.002。忽略热效应、拉曼效应、高阶色散和模式交叉。频谱表示腔内场，无法直接换算为直通端功率。">The split-step solver uses 256 angular samples and Δτ = 0.002. It omits thermal dynamics, Raman effects, higher dispersion and mode crossings. Intracavity spectra cannot be read as through-port power.</p>
+  <a href="https://github.com/luyan3/roundtrip-lle/#model" data-zh="方程、数值检验和文献">Equations, validation and references</a>
+</dialog>
+
+<dialog id="save" aria-labelledby="save-title">
+  <form method="dialog"><button class="close" aria-label="Close / 关闭">×</button></form>
+  <h2 id="save-title" data-zh="导出当前结果">Export this run</h2>
+  <p id="save-time"></p>
+  <div class="formats">
+    <button data-file="spectrum"><span data-zh="全部 256 个频率模式">All 256 spectral modes</span><b>CSV</b></button>
+    <button data-file="pulse"><span data-zh="快时间功率与复振幅">Pulse and complex field</span><b>CSV</b></button>
+    <button data-file="sweep"><span data-zh="最近一次失谐扫描">Latest detuning sweep</span><b>CSV</b></button>
+    <button data-file="field"><span data-zh="模型、光场与历史记录">Model, field and history</span><b>JSON</b></button>
+    <button data-file="screen"><span data-zh="仪器曲线">Display traces</span><b>PNG</b></button>
+  </div>
+  <p data-zh="打开导出窗口时，仿真会暂时停住。扫描记录在第一次扫描后可用。">The simulation holds while this window is open. Sweep data becomes available after the first scan.</p>
+</dialog>
+</body>
+</html>
