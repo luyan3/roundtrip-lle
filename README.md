@@ -91,6 +91,10 @@ The tests also hold the grid at 256 while halving the step twice. The successive
 
 These checks cover representative numerical runs. The model assumes a single high-finesse mode family with instantaneous Kerr response. It omits thermal dynamics, Raman scattering, higher-order dispersion, avoided crossings and laser noise. The browser flags a spectral edge fraction above $10^{-6}$ for $|\mu|\ge0.4N$. The finite grid can still alias. Verify sensitive parameter sets on a finer grid and a shorter step. Irregular traces alone do not establish chaos.
 
+## Compare split-step conventions
+
+The [photonoxide comparison](examples/photonoxide) uses a separate MgF₂ benchmark. Shifting the readout point in a settled split step reproduces the reference pulse width of 444.4 fs at both reported step sizes. The example includes a refinement check and the conversion between the two dispersion conventions.
+
 ## Reading
 
 - [Chembo & Menyuk, *Physical Review A* 87, 053852 (2013)](https://doi.org/10.1103/PhysRevA.87.053852) develops the azimuthal LLE for Kerr combs.
