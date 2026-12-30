@@ -1,6 +1,6 @@
 # Roundtrip
 
-[Open the microcomb simulator](https://luyan3.github.io/roundtrip-lle/) · [中文指南](docs/zh-CN.md)
+[Open the microcomb simulator](https://luyan3.github.io/roundtrip-lle/) · [中文指南](docs/zh-CN.md) · [8 photonics labs · 硅光实验手册](https://luyan3.github.io/mzi-studio/labs/#roundtrip-lle)
 
 Two identical pulses half a ring apart erase every other comb line. Try **Single pulse** and **Pulse pair**. The only thing that changes between those two runs is the initial field.
 
