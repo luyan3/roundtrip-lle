@@ -97,3 +97,7 @@ These checks cover representative numerical runs. The model assumes a single hig
 - [Herr et al., *Temporal solitons in optical microresonators*](https://arxiv.org/abs/1211.0733) gives the normalization and the approximate localized pulse in its supplement.
 - [Balakireva et al., stability analysis in anomalous dispersion](https://arxiv.org/abs/1308.2542) discusses rolls, bright solitons and breathing states.
 - [Raja et al., *Nature Communications* (2019)](https://www.nature.com/articles/s41467-019-08498-2) reports an integrated Si₃N₄ microcomb. The scales in Roundtrip are illustrative and were chosen independently.
+
+## License
+
+[MIT](LICENSE) © 2026 luyan3.
