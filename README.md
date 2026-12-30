@@ -15,6 +15,8 @@ Roundtrip solves a normalized Lugiato–Lefever equation in your browser. The sp
 - **Sweep a breathing pulse.** Pause, choose Breather, set the target to 5.50 and the duration to 16, then press Sweep. The lower-right trace switches to mean power vs detuning. The sweep stops at the target. Run resumes the slow-time trace. Try 4 instead of 16 to see how the endpoint depends on scan speed.
 - **Inspect history.** Pause and move over a waterfall row to inspect its spectrum and pulse. The newest row is at the top. On the focused display, use ← or → to move by one mode. Home selects the pump. The span menu crops the display only.
 
+[Do fast and slow sweeps still differ after a hold?](https://github.com/luyan3/roundtrip-lle/issues/1) · 扫频结束后再等一会儿，结果还差多少？
+
 Drag a knob vertically, use arrow keys, or type a value. Hold Shift before dragging for finer control. Changes act on the next step and preserve the intracavity field. Tuning α manually interrupts a sweep. Step advances by 0.05 slow-time units. Space toggles playback outside a control. Browsers requesting reduced motion start on hold.
 
 | Preset | Drive $F$ | Detuning $\alpha$ | Initial field | Warm-up $\tau$ |
